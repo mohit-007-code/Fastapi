@@ -1,40 +1,14 @@
-from pydantic import BaseModel, Field
-from fastapi import FastAPI , HTTPException
+from fastapi import FastAPI, Depends
+from sqlalchemy.orm import Session
+from app.models import Student
+from app.database import engine, get_db, Base
+# from schemas import StudentCreate
 
 app = FastAPI()
-
-stud = [] #dummy data base
-
-class Student(BaseModel):
-    id: int
-    name: str 
-    age: int
-    fees: float
-
-@app.get("/")
-def get_student():
-    return {
-        "students_data" : stud
-    }
-
-@app.post("/students")
-def create_student(state: Student):
-    for s in stud:
-        if s["id"] == state.id:
-            raise HTTPException(status_code=400, detail="student already exists")
-    stud.append(state.model_dump())
-
-    return {
-        "status" : "Student add successfuly",
-        "details": state
-    }
+Base.metadata.create_all(bind=engine)
 
 
-# def check(state: Student):
-#     print(state.id)
-#     print(state.name)
-#     print(state.age)
-#     print(state.fees)
+@app.get("/students")
+def get_student(db: Session= Depends(get_db)):
+    return db.query(Student).all()  # select * from students
 
-# obj = Student(id=1, name="mohit", age=10, fees=120)
-# check(obj)
