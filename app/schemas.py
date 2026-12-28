@@ -5,3 +5,6 @@ class StudentCreate(BaseModel):
     name: str
     age: int
     course: str
+
+class StudentGet(StudentCreate):
+    id: int
